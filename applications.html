@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14213d">
+    <title>My Applications | CareerTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="navbar-brand">
+            <h1>CareerTrack</h1>
+            <span class="navbar-sub">Job Application Tracker</span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="applications.html" class="active">Applications</a>
+            <button id="themeToggle" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+        </nav>
+    </header>
+
+    <main class="applications-container">
+
+        <div class="page-header">
+            <div>
+                <h2>My Applications</h2>
+                <p>Track and manage your job applications.</p>
+            </div>
+            <div class="header-actions">
+                <button id="exportBtn" class="btn btn-secondary" title="Export as JSON">Export</button>
+                <button id="importBtn" class="btn btn-secondary" title="Import from JSON">Import</button>
+                <input type="file" id="importFile" accept="application/json" hidden>
+            </div>
+        </div>
+
+        <!-- Application Form -->
+        <form id="applicationForm" novalidate>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="company">Company *</label>
+                    <input type="text" id="company" placeholder="e.g. Google" maxlength="100" required>
+                    <span class="field-error" data-for="company"></span>
+                </div>
+                <div class="form-group">
+                    <label for="role">Role *</label>
+                    <input type="text" id="role" placeholder="e.g. Frontend Engineer" maxlength="100" required>
+                    <span class="field-error" data-for="role"></span>
+                </div>
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status">
+                        <option value="Applied">Applied</option>
+                        <option value="Under Review">Under Review</option>
+                        <option value="Interview Scheduled">Interview Scheduled</option>
+                        <option value="Selected">Selected</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" placeholder="e.g. Remote / Bangalore" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="workMode">Work Mode</label>
+                    <select id="workMode">
+                        <option value="">—</option>
+                        <option value="Remote">Remote</option>
+                        <option value="Hybrid">Hybrid</option>
+                        <option value="On-site">On-site</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="source">Source</label>
+                    <select id="source">
+                        <option value="">—</option>
+                        <option value="LinkedIn">LinkedIn</option>
+                        <option value="Referral">Referral</option>
+                        <option value="Company Site">Company Site</option>
+                        <option value="Cold Email">Cold Email</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="appliedDate">Applied Date</label>
+                    <input type="date" id="appliedDate">
+                </div>
+                <div class="form-group">
+                    <label for="followUpDate">Follow-up Date</label>
+                    <input type="date" id="followUpDate">
+                    <span class="field-error" data-for="followUpDate"></span>
+                </div>
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group full">
+                    <label for="jobUrl">Job URL</label>
+                    <input type="url" id="jobUrl" placeholder="https://..." maxlength="500">
+                    <span class="field-error" data-for="jobUrl"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group full">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" rows="2" placeholder="Interview prep, contact names, etc." maxlength="2000"></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add Application</button>
+                <button type="reset" class="btn btn-secondary">Clear</button>
+            </div>
+        </form>
+
+        <!-- Filters -->
+        <div class="application-filters">
+            <div class="search-wrap">
+                <input type="text" id="searchInput" placeholder="Search company, role, notes..." aria-label="Search applications">
+                <span id="resultCount" class="result-count"></span>
+            </div>
+
+            <select id="filterStatus" aria-label="Filter by status">
+                <option value="All">All Statuses</option>
+                <option value="Applied">Applied</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Interview Scheduled">Interview Scheduled</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+
+            <select id="filterPriority" aria-label="Filter by priority">
+                <option value="All">All Priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+
+            <select id="sortBy" aria-label="Sort applications">
+                <option value="recent">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="company">Company (A→Z)</option>
+                <option value="followUp">Follow-up date</option>
+                <option value="priority">Priority</option>
+            </select>
+
+            <label class="checkbox-label">
+                <input type="checkbox" id="showArchived"> Show archived
+            </label>
+
+            <button id="clearFilters" class="btn btn-secondary btn-small">Clear filters</button>
+        </div>
+
+        <!-- Bulk actions -->
+        <div id="bulkBar" class="bulk-bar" hidden>
+            <span><strong id="selectedCount">0</strong> selected</span>
+            <button class="btn btn-small btn-secondary" data-bulk="archive">Archive</button>
+            <button class="btn btn-small btn-danger" data-bulk="delete">Delete</button>
+            <button class="btn btn-small btn-secondary" data-bulk="clear">Clear selection</button>
+        </div>
+
+        <!-- List -->
+        <ul id="applicationList" class="application-list" aria-live="polite"></ul>
+
+        <!-- Pagination -->
+        <div id="pagination" class="pagination" hidden>
+            <button id="prevPage" class="btn btn-secondary btn-small">← Prev</button>
+            <span id="pageInfo"></span>
+            <button id="nextPage" class="btn btn-secondary btn-small">Next →</button>
+        </div>
+
+        <!-- Dashboard stats -->
+        <section class="dashboard-stats">
+            <div class="stat-card">
+                <h3 id="totalCount">0</h3>
+                <p>Total Applications</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="interviewCount">0</h3>
+                <p>Interviews</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="selectedCount">0</h3>
+                <p>Selected</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="rejectedCount">0</h3>
+                <p>Rejected</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="responseRate">0%</h3>
+                <p>Response Rate</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="avgResponseDays">—</h3>
+                <p>Avg. Days to Response</p>
+            </div>
+        </section>
+
+        <!-- Status breakdown chart -->
+        <section class="chart-section">
+            <h3>Status Breakdown</h3>
+            <div id="statusChart" class="status-chart"></div>
+        </section>
+
+    </main>
+
+    <!-- Reminders -->
+    <section class="reminder-section">
+        <h2>Follow-up Reminders</h2>
+
+        <div class="reminder-cards">
+            <div class="reminder-card">
+                <h3 id="dueTodayCount">0</h3>
+                <p>Due Today</p>
+            </div>
+            <div class="reminder-card">
+                <h3 id="upcomingCount">0</h3>
+                <p>Upcoming</p>
+            </div>
+            <div class="reminder-card">
+                <h3 id="overdueCount">0</h3>
+                <p>Overdue</p>
+            </div>
+        </div>
+
+        <div id="reminderList" class="reminder-list" aria-live="polite"></div>
+    </section>
+
+    <!-- Edit Dialog -->
+    <dialog id="editDialog" class="edit-dialog">
+        <form id="editForm" method="dialog">
+            <h3>Edit Application</h3>
+
+            <input type="hidden" id="editId">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editCompany">Company *</label>
+                    <input type="text" id="editCompany" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="editRole">Role *</label>
+                    <input type="text" id="editRole" maxlength="100" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editStatus">Status</label>
+                    <select id="editStatus">
+                        <option>Applied</option>
+                        <option>Under Review</option>
+                        <option>Interview Scheduled</option>
+                        <option>Selected</option>
+                        <option>Rejected</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editFollowUpDate">Follow-up Date</label>
+                    <input type="date" id="editFollowUpDate">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group full">
+                    <label for="editNotes">Notes</label>
+                    <textarea id="editNotes" rows="3" maxlength="2000"></textarea>
+                </div>
+            </div>
+
+            <div class="dialog-actions">
+                <button type="button" id="cancelEditBtn" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Toast container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+
+</html>
